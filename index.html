@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaca Hari Ini 🌸</title>
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:'Comic Sans MS', cursive;
+    background:linear-gradient(135deg,#ffd1dc,#ffe6f0);
+}
+
+.card{
+    background:#fff0f6;
+    width:320px;
+    padding:25px;
+    border-radius:30px;
+    text-align:center;
+    box-shadow:0 12px 30px rgba(255,105,180,.35);
+    animation:pop .5s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(.9);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+h1{
+    color:#ff4f9a;
+    margin-bottom:15px;
+}
+
+input{
+    width:85%;
+    padding:10px;
+    border-radius:20px;
+    border:2px solid #ffb6c1;
+    outline:none;
+    text-align:center;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 22px;
+    border:none;
+    border-radius:20px;
+    background:#ff69b4;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#ff85c1;
+}
+
+.result{
+    margin-top:20px;
+    display:none;
+}
+
+.emoji{
+    font-size:55px;
+}
+
+.temp{
+    font-size:34px;
+    color:#ff1493;
+}
+
+.desc{
+    color:#d63384;
+}
+
+.footer{
+    margin-top:15px;
+    font-size:12px;
+    color:#ff85c1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🌸 Cuaca Hari Ini 🌸</h1>
+    <input id="city" placeholder="Nama kota">
+    <br>
+    <button onclick="cekCuaca()">Lihat Cuaca</button>
+
+    <div class="result" id="result">
+        <div class="emoji" id="emoji"></div>
+        <div class="temp" id="temp"></div>
+        <div class="desc" id="desc"></div>
+    </div>
+
+    <div class="footer">by ghyna 💕</div>
+</div>
+
+<script>
+async function cekCuaca(){
+    const city=document.getElementById("city").value;
+    if(!city){alert("Masukkan kota dulu ya 💗");return;}
+
+    const geo=await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${city}`
+    );
+    const geoData=await geo.json();
+    if(!geoData.results){alert("Kota tidak ditemukan 😢");return;}
+
+    const {latitude,longitude}=geoData.results[0];
+
+    const cuaca=await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`
+    );
+    const data=await cuaca.json();
+
+    const t=data.current_weather.temperature;
+    const code=data.current_weather.weathercode;
+
+    let emoji="🌸",desc="Cerah ceria";
+    if(code>=61 && code<=67){emoji="🌧️";desc="Hujan manja";}
+    else if(code>=71 && code<=77){emoji="❄️";desc="Salju lucu";}
+    else if(code>=80 && code<=82){emoji="🌦️";desc="Hujan ringan";}
+    else if(code>=2 && code<=3){emoji="☁️";desc="Berawan imut";}
+    else{emoji="☀️";}
+
+    document.getElementById("emoji").innerText=emoji;
+    document.getElementById("temp").innerText=t+"°C";
+    document.getElementById("desc").innerText=desc;
+    document.getElementById("result").style.display="block";
+}
+</script>
+
+</body>
+</html>
